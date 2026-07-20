@@ -475,6 +475,15 @@ h1 {
   height: 100%;
 }
 
+.note-placeholder-svg {
+  position: absolute;
+  inset: 10%;
+  width: 80%;
+  height: 80%;
+  filter: saturate(0.92);
+  opacity: 0.86;
+}
+
 .note-illustration.is-loaded .note-image {
   opacity: 1;
 }

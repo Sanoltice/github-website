@@ -131,6 +131,52 @@ const createSourceLink = (sourceUrl) => {
   return source;
 };
 
+const createPlaceholderSvg = (note) => {
+  const namespace = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(namespace, "svg");
+  const seed = [...(note?.term || "field note")].reduce(
+    (sum, char) => sum + char.codePointAt(0),
+    0
+  );
+  const palette = ["#bd776b", "#8ea76e", "#78a8bd", "#e6c36f", "#9db9a5"];
+  const accent = palette[seed % palette.length];
+
+  svg.classList.add("note-placeholder-svg");
+  svg.setAttribute("viewBox", "0 0 300 200");
+  svg.setAttribute("role", "img");
+  svg.setAttribute("aria-label", `${note?.term || "田調"}暫代插圖`);
+  svg.setAttribute("focusable", "false");
+
+  const append = (name, attributes) => {
+    const element = document.createElementNS(namespace, name);
+    Object.entries(attributes).forEach(([key, value]) => element.setAttribute(key, String(value)));
+    svg.append(element);
+    return element;
+  };
+
+  append("rect", { width: 300, height: 200, fill: "#fbf4e8" });
+  append("path", {
+    d: `M${28 + (seed % 18)} 128 C78 88, 120 156, 172 108 S246 78, 276 124`,
+    fill: "none",
+    stroke: accent,
+    "stroke-width": 4,
+    "stroke-linecap": "round",
+    opacity: 0.55,
+  });
+  append("circle", { cx: 78 + (seed % 22), cy: 82, r: 26, fill: accent, opacity: 0.16 });
+  append("circle", { cx: 206, cy: 112 + (seed % 18), r: 38, fill: "#5f877b", opacity: 0.12 });
+  append("path", {
+    d: "M54 154 Q102 138 145 152 T246 146",
+    fill: "none",
+    stroke: "#2d342e",
+    "stroke-width": 1.4,
+    "stroke-dasharray": "3 7",
+    opacity: 0.24,
+  });
+
+  return svg;
+};
+
 const createNoteImage = (note) => {
   const illustration = document.createElement("div");
   illustration.className = "note-illustration";
@@ -139,6 +185,7 @@ const createNoteImage = (note) => {
 
   if (!note?.image?.fallback || !note.image.srcset) {
     illustration.classList.add("is-placeholder");
+    illustration.prepend(createPlaceholderSvg(note));
     return illustration;
   }
 
